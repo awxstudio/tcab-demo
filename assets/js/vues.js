@@ -66,9 +66,12 @@ function homeView() {
 }
 
 // ---------- Clients ----------
+const contactName = c => [c.civility ? labelOf(CIVILITIES, c.civility) : '', c.firstName, c.lastName].filter(Boolean).join(' ');
+const siretFR = s => String(s || '').replace(/^(\d{3})(\d{3})(\d{3})(\d{5})$/, '$1 $2 $3 $4');
+
 function clientsView() {
   const q = filter.toLowerCase();
-  const found = state.clients.filter(c => [c.name, c.address, c.type].join(' ').toLowerCase().includes(q));
+  const found = state.clients.filter(c => [c.name, contactName(c), c.address, c.type].join(' ').toLowerCase().includes(q));
   return header('Mes clients', 'Un dossier par foyer ou établissement, avec les coordonnées et l’historique.', button('Ajouter un client', 'addClient', 'add')) + `
 <div class="tool-row"><label class="search">${icon('search')}<input type="search" data-search placeholder="Rechercher un client..." value="${esc(filter)}" aria-label="Rechercher un client"/></label><span class="muted small">${plural(found.length, 'résultat')}</span></div>
 ${found.length ? `<div class="grid-cards">${found.map(clientCard).join('')}</div>` : `<div class="empty">${icon('clients')}<h3>Aucun client trouvé</h3><p>Ajoutez un client pour créer sa première évaluation.</p>${button('Nouveau client', 'addClient', 'add')}</div>`}`;
@@ -87,11 +90,14 @@ function clientDetailView() {
   if (!c) return '<p>Client introuvable.</p>';
   const visits = visitsOf(c.id), docs = documentsOf(c.id);
   const line = (label, value) => `<div><dt>${label}</dt><dd>${esc(value || 'Non renseigné')}</dd></div>`;
+  const identity = c.type === 'professionnel'
+    ? line('SIRET', siretFR(c.siret)) + line('Personne à contacter', [contactName(c), c.contactRole].filter(Boolean).join(' · '))
+    : c.lastName ? line('Identité', contactName(c)) : '';
   return crumbs(crumbNav('clients', 'Clients'), 'Dossier client') + `
 <div class="visit-head"><div><span class="eyebrow">DOSSIER CLIENT</span><h1>${esc(c.name)}</h1><p class="muted small head-note">${labelOf(CLIENT_TYPES, c.type)}</p></div>
   <div class="actions">${button('Modifier', 'editClient', 'edit', 'ghost')}<button class="btn primary" data-add-for-client="${c.id}">${icon('add')}Nouvelle visite</button></div></div>
 <div class="stack">
-  <section class="panel"><h2>Coordonnées</h2><dl class="infos">${line('Téléphone', c.phone)}${line('E-mail', c.email)}${line('Adresse d’intervention', c.address)}${line('Notes internes', c.notes)}</dl></section>
+  <section class="panel"><h2>Coordonnées</h2><dl class="infos">${identity}${line('Téléphone', c.phone)}${line('E-mail', c.email)}${line('Adresse d’intervention', c.address)}${c.billingAddress ? line('Adresse de facturation', c.billingAddress) : ''}${line('Notes internes', c.notes)}</dl></section>
   <section class="panel"><div class="panel-header"><h2>Visites</h2><span class="muted small">${plural(visits.length, 'visite')}</span></div>
     ${visits.map(v => `<div class="recent-item"><div class="avatar">${icon('clipboard')}</div><div class="grow"><strong>${dateFR(v.date)}</strong><small>${plural(v.rooms.length, 'pièce')}</small></div>${statusPill(v)}<button data-open-visit="${v.id}" class="btn mini">Ouvrir</button></div>`).join('') || '<p class="muted small">Aucune visite pour le moment.</p>'}
   </section>
@@ -114,13 +120,24 @@ function documentRow(x) {
 function clientFormView(edit) {
   const c = edit ? clientById(clientId) : { name: '', type: 'particulier', phone: '', email: '', address: '', notes: '' };
   if (!c) return '<p>Client introuvable.</p>';
+  const pro = c.type === 'professionnel', proOnly = `data-pro-only ${pro ? '' : 'hidden'}`;
+  // Fiche d'avant la V0.7.1 : son nom unique est repris dans le champ principal.
+  const old = !c.lastName && !c.firstName && !c.company;
+  const company = c.company || (old && pro ? c.name : ''), lastName = c.lastName || (old && !pro ? c.name : '');
   const cancel = edit ? `data-open-client="${c.id}"` : 'data-nav="clients"';
   return crumbs(crumbNav('clients', 'Clients'), ...(edit ? [crumbClient(c), 'Modifier'] : ['Nouveau dossier'])) + header(edit ? 'Modifier la fiche client' : 'Créer une fiche client', 'Informations générales, modifiables à tout moment.') + `
 <form id="client-form" class="form-panel"><div class="form-grid">
-  <div class="field full"><label for="c-name">Nom / foyer / établissement *</label><input id="c-name" name="name" required maxlength="120" placeholder="Ex. : Mme Dupont ou Résidence des Pins" value="${esc(c.name)}"/></div>
-  <div class="field"><label for="c-type">Type de client</label><select id="c-type" name="type">${options(CLIENT_TYPES, c.type)}</select></div>
+  <fieldset class="type-choice full"><legend>Type de client</legend>${CLIENT_TYPES.map(([v, l]) => `<label><input type="radio" name="type" value="${v}" data-client-type ${v === c.type ? 'checked' : ''}/><span>${l}</span></label>`).join('')}</fieldset>
+  <div class="field" ${proOnly}><label for="c-company">Raison sociale *</label><input id="c-company" name="company" ${pro ? 'required' : ''} maxlength="120" placeholder="Ex. : Résidence des Pins" value="${esc(company)}"/></div>
+  <div class="field" ${proOnly}><label for="c-siret">SIRET</label><input id="c-siret" name="siret" inputmode="numeric" maxlength="20" placeholder="14 chiffres" value="${esc(siretFR(c.siret))}"/></div>
+  <h3 class="form-subtitle full" ${proOnly}>Personne à contacter</h3>
+  <div class="field"><label for="c-civility">Civilité</label><select id="c-civility" name="civility">${options(CIVILITIES, c.civility || '')}</select></div>
+  <div class="field" ${proOnly}><label for="c-role">Fonction</label><input id="c-role" name="contactRole" maxlength="80" placeholder="Ex. : gérante, syndic" value="${esc(c.contactRole)}"/></div>
+  <div class="field"><label for="c-lastname">Nom<span ${pro ? 'hidden' : ''} data-private-only> *</span></label><input id="c-lastname" name="lastName" ${pro ? '' : 'required'} maxlength="120" value="${esc(lastName)}"/></div>
+  <div class="field"><label for="c-firstname">Prénom</label><input id="c-firstname" name="firstName" maxlength="80" value="${esc(c.firstName)}"/></div>
   <div class="field"><label for="c-phone">Téléphone</label><input id="c-phone" name="phone" type="tel" value="${esc(c.phone)}" placeholder="06 ..."/></div>
   <div class="field full"><label for="c-address">Adresse d’intervention</label><input id="c-address" name="address" value="${esc(c.address)}" placeholder="Rue, code postal et ville"/></div>
+  <div class="field full"><label for="c-billing">Adresse de facturation (si différente)</label><input id="c-billing" name="billingAddress" value="${esc(c.billingAddress)}" placeholder="Rue, code postal et ville"/></div>
   <div class="field full"><label for="c-email">E-mail</label><input id="c-email" name="email" type="email" value="${esc(c.email)}" placeholder="nom@exemple.fr"/></div>
   <div class="field full"><label for="c-notes">Notes internes</label><textarea id="c-notes" name="notes" placeholder="Informations utiles...">${esc(c.notes)}</textarea></div>
 </div><div class="form-foot"><p>* Champ obligatoire</p><div class="actions"><button type="button" class="btn" ${cancel}>Annuler</button><button class="btn primary" type="submit">${icon('save')}${edit ? 'Enregistrer' : 'Créer le client'}</button></div></div></form>`;

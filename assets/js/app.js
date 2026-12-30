@@ -127,8 +127,16 @@ async function downloadDocument(did) {
 const FORMS = {
   'client-form'(f) {
     const get = k => (f.get(k) || '').trim();
-    const vals = { name: get('name'), type: f.get('type'), phone: get('phone'), address: get('address'), email: get('email'), notes: get('notes') };
-    if (!vals.name) { toast('Le nom est obligatoire.'); return; }
+    const pro = f.get('type') === 'professionnel', ifPro = k => pro ? get(k) : '';
+    const vals = {
+      type: pro ? 'professionnel' : 'particulier', civility: get('civility'), lastName: get('lastName'), firstName: get('firstName'),
+      company: ifPro('company'), siret: ifPro('siret').replace(/\s/g, ''), contactRole: ifPro('contactRole'),
+      phone: get('phone'), address: get('address'), billingAddress: get('billingAddress'), email: get('email'), notes: get('notes'),
+    };
+    if (!(pro ? vals.company : vals.lastName)) { toast(pro ? 'La raison sociale est obligatoire.' : 'Le nom est obligatoire.'); return; }
+    if (vals.siret && !/^\d{14}$/.test(vals.siret)) { toast('Le SIRET doit comporter 14 chiffres.'); document.getElementById('c-siret').focus(); return; }
+    // Nom affiché partout dans l'application.
+    vals.name = pro ? vals.company : [vals.firstName, vals.lastName].filter(Boolean).join(' ');
     let c = clientById(clientId);
     if (page === 'clientEdit') Object.assign(c, vals);
     else state.clients.unshift(c = { id: newId(), created: today(), ...vals });
@@ -233,6 +241,7 @@ document.addEventListener('input', e => {
 
 document.addEventListener('change', e => {
   const el = e.target;
+  if (el.matches('[data-client-type]')) { showClientType(el.form, el.value === 'professionnel'); return; }
   if (el.matches('[data-import]')) { chooseBackup(el); return; }
   if (el.matches('[data-photo]')) { uploadPhotos(el); return; }
   const r = currentRoom();
@@ -249,6 +258,14 @@ document.addEventListener('change', e => {
     refreshPestRow(el, r);
   } else if (el.matches('[data-pest-status]')) { r.pests[el.dataset.pestStatus] = el.value; touchVisit(); }
 });
+
+// Adapte la fiche au type choisi, sans perdre ce qui est déjà saisi.
+function showClientType(form, pro) {
+  form.querySelectorAll('[data-pro-only]').forEach(x => { x.hidden = !pro; });
+  form.querySelectorAll('[data-private-only]').forEach(x => { x.hidden = pro; });
+  form.elements.company.required = pro;
+  form.elements.lastName.required = !pro;
+}
 
 // Affiche ou masque le statut sans redessiner la page (la position reste stable).
 function refreshPestRow(el, r) {

@@ -5,7 +5,14 @@
 CREATE TABLE clients (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     type_client ENUM('particulier','professionnel') NOT NULL DEFAULT 'particulier',
-    nom VARCHAR(180) NOT NULL,
+    nom VARCHAR(180) NOT NULL, -- nom affiché
+    civilite ENUM('','mme','m') NOT NULL DEFAULT '',
+    nom_personne VARCHAR(120) NULL,
+    prenom VARCHAR(80) NULL,
+    raison_sociale VARCHAR(120) NULL,
+    siret CHAR(14) NULL,
+    fonction_contact VARCHAR(80) NULL,
+    adresse_facturation TEXT NULL,
     email VARCHAR(254) NULL,
     telephone VARCHAR(40) NULL,
     adresse TEXT NULL,

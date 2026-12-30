@@ -10,7 +10,7 @@ const newRoom = name => ({
 });
 
 function seed() {
-  const c = { id: newId(), name: 'Camille Martin (exemple)', type: 'particulier', phone: '', email: '', address: 'Adresse fictive — à renseigner', notes: 'Dossier fictif pour présenter le fonctionnement.', created: today() };
+  const c = { id: newId(), name: 'Camille Martin (exemple)', type: 'particulier', firstName: 'Camille', lastName: 'Martin (exemple)', phone: '', email: '', address: 'Adresse fictive — à renseigner', notes: 'Dossier fictif pour présenter le fonctionnement.', created: today() };
   const k = newRoom('Cuisine'), s = newRoom('Salon / Séjour');
   k.clutter = 'important';
   k.work = ['Tri / Désencombrement', 'Rangement', 'Nettoyage'];
@@ -47,6 +47,8 @@ function normalize(raw) {
     clients: raw.clients.map(c => ({
       id: ident(c.id), name: text(c.name) || 'Sans nom', type: oneOf(CLIENT_TYPES, c.type), phone: text(c.phone),
       email: text(c.email), address: text(c.address), notes: text(c.notes), created: text(c.created),
+      civility: oneOf(CIVILITIES, c.civility), lastName: text(c.lastName), firstName: text(c.firstName),
+      company: text(c.company), siret: text(c.siret), contactRole: text(c.contactRole), billingAddress: text(c.billingAddress),
     })),
     visits: raw.visits.map(v => ({
       id: ident(v.id), clientId: ident(v.clientId), date: text(v.date), status: v.status === 'terminee' ? 'terminee' : 'brouillon',

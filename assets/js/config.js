@@ -1,6 +1,6 @@
 'use strict';
 // Réglages faciles à modifier : textes, listes de choix et version.
-const VERSION = '0.7';
+const VERSION = '0.7.1';
 const LOGO = './assets/images/logo-cachet.png';
 
 // Même clé que la V0.6 : les dossiers fictifs existants sont repris.
@@ -19,4 +19,5 @@ const CLEAN = [['non_evalue', 'Non évalué'], ['bon', 'Bon'], ['moyen', 'Moyen'
 const CLUTTER = [['non_evalue', 'Non évalué'], ['faible', 'Faible'], ['modere', 'Modéré'], ['important', 'Important'], ['tres_important', 'Très important']];
 const PEST_STATUS = [['suspecte', 'Suspecté'], ['observe', 'Observé'], ['signale', 'Signalé par le client']];
 const CLIENT_TYPES = [['particulier', 'Particulier'], ['professionnel', 'Professionnel']];
+const CIVILITIES = [['', 'Non précisée'], ['mme', 'Mme'], ['m', 'M.']];
 const DOC_TYPES = [['devis', 'Devis'], ['facture', 'Facture'], ['autre', 'Autre document']];

@@ -1,4 +1,4 @@
-# Très chers amis blasés — application de démonstration V0.7
+# Très chers amis blasés — application de démonstration V0.7.1
 
 Dossiers clients, visites pièce par pièce, photos, devis et factures en PDF, sur tablette.
 

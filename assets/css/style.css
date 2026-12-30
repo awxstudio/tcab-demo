@@ -349,6 +349,18 @@ label.btn:focus-within{outline:3px solid #d0b789;outline-offset:2px}
 @media(max-width:960px){.btn.mini{min-height:44px;min-width:44px}.photo-tile button{width:36px;height:36px}}
 @media(max-width:700px){.infos{grid-template-columns:1fr}}
 
+/* V0.7.1 — Fiche client : particulier ou professionnel. */
+#client-form [hidden]{display:none}
+.full{grid-column:1/-1}
+.type-choice{border:0;padding:0;margin:0;min-width:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.type-choice legend{font-size:12px;font-weight:700;color:#5b534b;padding:0;margin-bottom:7px}
+.type-choice label{position:relative;cursor:pointer}
+.type-choice input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.type-choice span{display:flex;align-items:center;justify-content:center;min-height:52px;border:1px solid #e0d8ce;border-radius:10px;background:#fff;font-size:14px;font-weight:700;color:var(--muted)}
+.type-choice input:checked+span{border-color:var(--gold-dark);background:var(--cream);color:var(--gold-dark);box-shadow:inset 0 0 0 1px var(--gold-dark)}
+.type-choice input:focus-visible+span{outline:2px solid var(--gold);outline-offset:2px}
+.form-subtitle{margin:4px 0 -6px;font-size:15px}
+
 /* V0.7 — Compte rendu imprimé : toute la visite, invisible à l'écran. */
 #print-root{display:none}
 @media print{

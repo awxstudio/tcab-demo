@@ -7,6 +7,11 @@
 
 # Historique
 
+## V0.7.1 — 30/12/2026
+- Fiche client : choix Particulier ou Professionnel, avec les champs d'identité correspondants.
+- Professionnel : raison sociale, SIRET, personne à contacter et fonction.
+- Adresse de facturation facultative. Les anciennes fiches restent lisibles.
+
 ## V0.7 — 28/12/2026
 - Dossier client regroupant coordonnées, visites et documents.
 - Documents : copies PDF des devis et factures (type, date, numéro, montant, visite liée).
